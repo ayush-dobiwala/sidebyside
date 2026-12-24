@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sidebyside"
+version = "0.1.0"
+description = "Run the old and new versions of a web app side by side and show what changed in behaviour."
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.29",
+    "httpx>=0.29",
+    "pydantic>=2.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2",
+]
+
+[project.scripts]
+sidebyside = "sidebyside.main:app"
+
+[tool.setuptools]
+packages = ["sidebyside"]
