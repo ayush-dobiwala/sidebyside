@@ -1,0 +1,14 @@
+[
+  { "name": "below threshold (50)",      "method": "POST", "path": "/checkout", "body": { "itemPrices": [50] } },
+  { "name": "just below (99.99)",        "method": "POST", "path": "/checkout", "body": { "itemPrices": [99.99] } },
+  { "name": "exactly 100, two items",    "method": "POST", "path": "/checkout", "body": { "itemPrices": [40, 60] } },
+  { "name": "exactly 100, one item",     "method": "POST", "path": "/checkout", "body": { "itemPrices": [100] } },
+  { "name": "just above (100.01)",       "method": "POST", "path": "/checkout", "body": { "itemPrices": [100.01] } },
+  { "name": "well above (150)",          "method": "POST", "path": "/checkout", "body": { "itemPrices": [150] } },
+  { "name": "many items (150)",          "method": "POST", "path": "/checkout", "body": { "itemPrices": [10, 20, 30, 40, 50] } },
+  { "name": "empty list is rejected",    "method": "POST", "path": "/checkout", "body": { "itemPrices": [] } },
+  { "name": "negative price rejected",   "method": "POST", "path": "/checkout", "body": { "itemPrices": [-5] } },
+  { "name": "null price rejected",       "method": "POST", "path": "/checkout", "body": { "itemPrices": [40, null] } }
+]
+
+
