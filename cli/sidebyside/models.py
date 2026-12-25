@@ -1,6 +1,6 @@
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 HttpMethod = Literal["GET", "POST", "PUT", "PATCH", "DELETE"]
 DifferenceKind = Literal["added", "removed", "changed", "type_changed"]
@@ -14,6 +14,13 @@ class TestRequest(BaseModel):
     method: HttpMethod
     path: str
     body: Any = None
+    
+    @field_validator("path")
+    @classmethod
+    def path_must_be_relative(cls, value: str) -> str:
+        if not value.startswith("/") or value.startswith("//"):
+            raise ValueError("path must start with a single '/', for example /checkout")
+        return value
 
 
 class CapturedResponse(BaseModel):
