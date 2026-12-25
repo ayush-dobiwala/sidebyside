@@ -108,7 +108,4 @@ The `sidebyside` command itself isn't ready yet.
 - [ ] `sidebyside run` with a settings file and Git branches
 - [ ] Ignore noise like timestamps and random IDs, compare database changes
 - [ ] Measure how many planted bugs it finds
-
-## Similar tools
-
-Other tools already compare API responses between versions. I'm building this one to learn how the pieces work, and to try an approach where an AI agent picks the requests while normal code decides what changed.
+compare API responses between versions. I'm building this one to learn how the pieces work, and to try an approach where an AI agent picks the requests while normal code decides what changed.
