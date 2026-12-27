@@ -26,10 +26,12 @@ def compare(
     old_url: Annotated[str, typer.Option(help="Where the old version is running.")] = "http://localhost:8081",
     new_url: Annotated[str, typer.Option(help="Where the new version is running.")] = "http://localhost:8082",
     timeout: Annotated[float, typer.Option(help="Seconds to wait for each answer.")] = 10.0,
+    ignore: Annotated[list[str] | None, typer.Option(help="A field name to ignore, at any depth. Repeat it for more.")] = None,
 ) -> None:
     """Send every request to both versions and print what changed."""
     check_local_url(old_url)
     check_local_url(new_url)
+    ignored = frozenset(ignore or [])
 
     try:
         requests = load_requests(requests_file)
@@ -41,19 +43,19 @@ def compare(
         httpx.Client(base_url=old_url, timeout=timeout) as old_client,
         httpx.Client(base_url=new_url, timeout=timeout) as new_client,
     ):
-        results = [compare_one(request, old_client, new_client) for request in requests]
-
+        results = [compare_one(request, old_client, new_client, ignored) for request in requests]
+    
     print_report(results)
 
     if any(result.outcome != "same" for result in results):
         raise typer.Exit(code=1)
 
-
-def compare_one(request: TestRequest, old_client: httpx.Client, new_client: httpx.Client) -> RequestResult:
+def compare_one(
+    request: TestRequest, old_client: httpx.Client, new_client: httpx.Client, ignore: frozenset[str]
+) -> RequestResult:
     old = send_request(old_client, request)
     new = send_request(new_client, request)
-    return RequestResult(request=request, old=old, new=new, differences=compare_responses(old, new))
-
+    return RequestResult(request=request, old=old, new=new, differences=compare_responses(old, new, ignore))
 
 def check_local_url(url: str) -> None:
     if httpx.URL(url).host not in LOCAL_HOSTS:
