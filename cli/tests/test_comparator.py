@@ -79,3 +79,22 @@ def test_plain_text_answers() -> None:
 def test_null_body_is_json() -> None:
     assert compare_responses(response("null"), response("null")) == []
     assert compare_responses(response("null"), response("5"))[0].kind == "type_changed"
+    
+def test_ignored_field_is_skipped() -> None:
+    old = response('{"status": 400, "timestamp": "21:20:59.787"}')
+    new = response('{"status": 400, "timestamp": "21:20:59.799"}')
+    assert compare_responses(old, new, frozenset({"timestamp"})) == []
+
+
+def test_ignored_field_is_skipped_at_any_depth() -> None:
+    old = response('{"items": [{"price": 40, "createdAt": "a"}]}')
+    new = response('{"items": [{"price": 40, "createdAt": "b"}]}')
+    assert compare_responses(old, new, frozenset({"createdAt"})) == []
+
+
+def test_ignoring_does_not_hide_other_changes() -> None:
+    old = response('{"total": 90.00, "timestamp": "a"}')
+    new = response('{"total": 100.00, "timestamp": "b"}')
+    assert compare_responses(old, new, frozenset({"timestamp"})) == [
+        Difference(location="total", kind="changed", old_value="90.00", new_value="100.00")
+    ]

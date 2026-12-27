@@ -7,7 +7,7 @@ from sidebyside.models import CapturedResponse, Difference
 NOT_JSON = object()
 
 
-def compare_responses(old: CapturedResponse, new: CapturedResponse) -> list[Difference]:
+def compare_responses( old: CapturedResponse, new: CapturedResponse, ignore: frozenset[str] = frozenset()) -> list[Difference]:
     differences: list[Difference] = []
 
     if old.status_code != new.status_code:
@@ -26,10 +26,15 @@ def compare_responses(old: CapturedResponse, new: CapturedResponse) -> list[Diff
     if old_json is NOT_JSON or new_json is NOT_JSON:
         if old.body != new.body:
             differences.append(
-                Difference(location="body", kind="changed", old_value=old.body, new_value=new.body)
+                Difference(
+                    location="body",
+                    kind="changed",
+                    old_value=old.body,
+                    new_value=new.body,
+                )
             )
     else:
-        differences.extend(compare_values(old_json, new_json, ""))
+        differences.extend(compare_values(remove_fields(old_json, ignore), remove_fields(new_json, ignore), ""))
 
     return differences
 
@@ -39,6 +44,14 @@ def parse_json(text: str) -> Any:
         return json.loads(text, parse_float=Decimal)
     except json.JSONDecodeError:
         return NOT_JSON
+    
+
+def remove_fields(value: Any, names: frozenset[str]) -> Any:
+    if isinstance(value, dict):
+        return {key: remove_fields(item, names) for key, item in value.items() if key not in names}
+    if isinstance(value, list):
+        return [remove_fields(item, names) for item in value]
+    return value
 
 
 def compare_values(old: Any, new: Any, location: str) -> list[Difference]:
@@ -58,24 +71,37 @@ def compare_values(old: Any, new: Any, location: str) -> list[Difference]:
     if isinstance(old, list):
         return compare_lists(old, new, location)
     if old != new:
-        return [Difference(location=place, kind="changed", old_value=to_text(old), new_value=to_text(new))]
+        return [
+            Difference(
+                location=place,
+                kind="changed",
+                old_value=to_text(old),
+                new_value=to_text(new),
+            )
+        ]
     return []
 
 
-def compare_objects(old: dict[str, Any], new: dict[str, Any], location: str) -> list[Difference]:
+def compare_objects(
+    old: dict[str, Any], new: dict[str, Any], location: str
+) -> list[Difference]:
     differences: list[Difference] = []
 
     for key in old:
         child = f"{location}.{key}" if location else key
         if key not in new:
-            differences.append(Difference(location=child, kind="removed", old_value=to_text(old[key])))
+            differences.append(
+                Difference(location=child, kind="removed", old_value=to_text(old[key]))
+            )
         else:
             differences.extend(compare_values(old[key], new[key], child))
 
     for key in new:
         if key not in old:
             child = f"{location}.{key}" if location else key
-            differences.append(Difference(location=child, kind="added", new_value=to_text(new[key])))
+            differences.append(
+                Difference(location=child, kind="added", new_value=to_text(new[key]))
+            )
 
     return differences
 
@@ -86,9 +112,15 @@ def compare_lists(old: list[Any], new: list[Any], location: str) -> list[Differe
     for index in range(max(len(old), len(new))):
         child = f"{location}[{index}]"
         if index >= len(new):
-            differences.append(Difference(location=child, kind="removed", old_value=to_text(old[index])))
+            differences.append(
+                Difference(
+                    location=child, kind="removed", old_value=to_text(old[index])
+                )
+            )
         elif index >= len(old):
-            differences.append(Difference(location=child, kind="added", new_value=to_text(new[index])))
+            differences.append(
+                Difference(location=child, kind="added", new_value=to_text(new[index]))
+            )
         else:
             differences.extend(compare_values(old[index], new[index], child))
 
@@ -113,7 +145,13 @@ def to_text(value: Any) -> str:
     if isinstance(value, Decimal):
         return str(value)
     if isinstance(value, dict):
-        return "{" + ", ".join(f"{json.dumps(key)}: {to_text(item)}" for key, item in value.items()) + "}"
+        return (
+            "{"
+            + ", ".join(
+                f"{json.dumps(key)}: {to_text(item)}" for key, item in value.items()
+            )
+            + "}"
+        )
     if isinstance(value, list):
         return "[" + ", ".join(to_text(item) for item in value) + "]"
     return json.dumps(value)
