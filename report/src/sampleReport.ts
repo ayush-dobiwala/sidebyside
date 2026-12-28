@@ -30,5 +30,11 @@ export const sampleReport: Report = {
       differences: [],
     },
   ],
-  agent: null,
+  agent: {
+    stopped_because: "The AI finished.",
+    summary: "Orders of exactly $100 no longer get the 10% discount. Orders below and above $100 are the same.",
+    ai_guess: "The discount check probably changed from >= 100 to > 100 in DiscountService.",
+    ai_calls: 6,
+    cost_usd: 0.0031,
+  },
 };
