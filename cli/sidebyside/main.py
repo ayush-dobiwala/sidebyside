@@ -4,6 +4,19 @@ from typing import Annotated
 import httpx
 import typer
 
+import os
+from pathlib import Path
+from typing import Annotated
+
+import httpx
+import typer
+
+from sidebyside.agent import AgentOutcome, run_agent
+from sidebyside.agent_limits import AgentBudget, AgentLimits
+from sidebyside.agent_tools import AgentToolbox
+from sidebyside.ai_client import DEFAULT_MODEL, AIError, ClaudeClient
+from sidebyside.comparator import compare_responses
+
 from sidebyside.comparator import compare_responses
 from sidebyside.console_report import print_report
 from sidebyside.models import RequestResult, TestRequest
@@ -49,6 +62,71 @@ def compare(
 
     if any(result.outcome != "same" for result in results):
         raise typer.Exit(code=1)
+    
+@app.command()
+def agent(
+    diff_file: Annotated[Path, typer.Option("--diff", help="File with the code change, for example from git diff.")],
+    old_url: Annotated[str, typer.Option(help="Where the old version is running.")] = "http://localhost:8081",
+    new_url: Annotated[str, typer.Option(help="Where the new version is running.")] = "http://localhost:8082",
+    timeout: Annotated[float, typer.Option(help="Seconds to wait for each answer.")] = 10.0,
+    ignore: Annotated[list[str] | None, typer.Option(help="A field name to ignore, at any depth. Repeat it for more.")] = None,
+    max_requests: Annotated[int, typer.Option(help="Most requests the AI may send.")] = 20,
+    max_cost: Annotated[float, typer.Option(help="Most US dollars the AI may cost.")] = 0.10,
+    model: Annotated[str, typer.Option(help="Which Claude model to use.")] = DEFAULT_MODEL,
+    yes: Annotated[bool, typer.Option("--yes", help="Do not ask before sending the code change to the AI.")] = False,
+) -> None:
+    """Let the AI read a code change and test both versions with its own requests."""
+    check_local_url(old_url)
+    check_local_url(new_url)
+    ignored = frozenset(ignore or [])
+
+    try:
+        diff_text = diff_file.read_text(encoding="utf-8")
+    except OSError as error:
+        typer.secho(f"Could not read {diff_file}: {error.strerror}", fg="red", err=True)
+        raise typer.Exit(code=2)
+
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        typer.secho("ANTHROPIC_API_KEY is not set. Export your own key first.", fg="red", err=True)
+        raise typer.Exit(code=2)
+
+    if not yes:
+        typer.echo(f"This sends the code change in {diff_file} ({len(diff_text)} characters) to Anthropic ({model}),")
+        typer.echo("together with the answers from both versions. Passwords, keys and tokens are hidden first.")
+        if not typer.confirm("Send it?"):
+            typer.echo("Nothing was sent.")
+            raise typer.Exit(code=2)
+
+    budget = AgentBudget(AgentLimits(max_requests=max_requests, max_cost_usd=max_cost))
+
+    with (
+        httpx.Client(base_url=old_url, timeout=timeout) as old_client,
+        httpx.Client(base_url=new_url, timeout=timeout) as new_client,
+    ):
+        toolbox = AgentToolbox(
+            diff_text=diff_text,
+            run_request=lambda request: compare_one(request, old_client, new_client, ignored),
+            budget=budget,
+        )
+        try:
+            outcome = run_agent(ClaudeClient(model), toolbox, budget)
+        except AIError as error:
+            typer.secho(str(error), fg="red", err=True)
+            raise typer.Exit(code=2)
+
+    print_report(outcome.results)
+    print_agent_summary(outcome)
+
+    if any(result.outcome != "same" for result in outcome.results):
+        raise typer.Exit(code=1)
+
+def print_agent_summary(outcome: AgentOutcome) -> None:
+    typer.echo()
+    typer.secho(f"Agent stopped: {outcome.stopped_because}", bold=True)
+    typer.echo(f"Requests sent: {len(outcome.results)}, AI calls: {outcome.ai_calls}, cost: about ${outcome.cost_usd:.4f}")
+    if outcome.finish_report is not None:
+        typer.echo(f"AI's summary: {outcome.finish_report.summary}")
+        typer.secho(f"AI's guess at the cause: {outcome.finish_report.likely_cause}", fg="cyan")
 
 def compare_one(
     request: TestRequest, old_client: httpx.Client, new_client: httpx.Client, ignore: frozenset[str]
