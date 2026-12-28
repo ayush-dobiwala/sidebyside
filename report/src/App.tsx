@@ -1,29 +1,44 @@
 import { useState } from "react";
+import ChangeCard from "./ChangeCard";
 import FilterBar, { type OutcomeFilter } from "./FilterBar";
 import Summary from "./Summary";
-import type { ReportTotals } from "./types";
-
-const sampleTotals: ReportTotals = { same: 9, changed: 1, crashed: 0 };
+import { sampleReport } from "./sampleReport";
+import type { ReportEntry } from "./types";
 
 function App() {
+  const report = sampleReport;
   const [outcome, setOutcome] = useState<OutcomeFilter>("all");
   const [search, setSearch] = useState("");
+
+  const visibleEntries = filterEntries(report.entries, outcome, search);
 
   return (
     <main>
       <h1>SideBySide report</h1>
-      <Summary totals={sampleTotals} />
+      <Summary totals={report.totals} />
       <FilterBar
         outcome={outcome}
         search={search}
         onOutcomeChange={setOutcome}
         onSearchChange={setSearch}
       />
-      <p>
-        Showing: {outcome}, search: "{search}"
-      </p>
+      {visibleEntries.length === 0 && <p>No requests match.</p>}
+      {visibleEntries.map((entry, index) => (
+        <ChangeCard key={index} entry={entry} />
+      ))}
     </main>
   );
+}
+
+function filterEntries(entries: ReportEntry[], outcome: OutcomeFilter, search: string): ReportEntry[] {
+  const text = search.trim().toLowerCase();
+  return entries.filter((entry) => {
+    const outcomeMatches = outcome === "all" || entry.outcome === outcome;
+    const textMatches =
+      entry.request.name.toLowerCase().includes(text) ||
+      entry.request.path.toLowerCase().includes(text);
+    return outcomeMatches && textMatches;
+  });
 }
 
 export default App;
