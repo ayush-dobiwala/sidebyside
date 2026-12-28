@@ -96,3 +96,33 @@ body {
 .diff-error {
   color: #dc2626;
 }
+
+.agent-panel {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.agent-panel h2 {
+  margin-top: 0;
+}
+
+.agent-text {
+  white-space: pre-wrap;
+}
+
+.agent-guess h3::before {
+  content: "⚠ ";
+}
+
+.agent-warning {
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.agent-stats {
+  font-size: 0.85rem;
+  color: #555;
+}

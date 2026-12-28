@@ -4,6 +4,7 @@ import FilterBar, { type OutcomeFilter } from "./FilterBar";
 import Summary from "./Summary";
 import { sampleReport } from "./sampleReport";
 import type { ReportEntry } from "./types";
+import AgentPanel from "./AgentPanel";
 
 function App() {
   const report = sampleReport;
@@ -16,6 +17,7 @@ function App() {
     <main>
       <h1>SideBySide report</h1>
       <Summary totals={report.totals} />
+      {report.agent && <AgentPanel agent={report.agent} />}
       <FilterBar
         outcome={outcome}
         search={search}
