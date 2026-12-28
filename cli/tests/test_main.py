@@ -32,3 +32,10 @@ def test_agent_needs_an_api_key(diff_file: Path, monkeypatch: pytest.MonkeyPatch
 def test_agent_refuses_a_remote_url(diff_file: Path) -> None:
     result = runner.invoke(app, ["agent", "--diff", str(diff_file), "--new-url", "https://example.com"])
     assert result.exit_code == 2
+
+
+def test_agent_stops_on_a_broken_requests_file(diff_file: Path, tmp_path: Path) -> None:
+    broken = tmp_path / "requests.json"
+    broken.write_text("{not json")
+    result = runner.invoke(app, ["agent", "--diff", str(diff_file), "--requests", str(broken)])
+    assert result.exit_code == 2
