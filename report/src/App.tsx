@@ -1,21 +1,33 @@
 import { useState } from "react";
+import AgentPanel from "./AgentPanel";
 import ChangeCard from "./ChangeCard";
 import FilterBar, { type OutcomeFilter } from "./FilterBar";
+import { loadReport } from "./loadReport";
 import Summary from "./Summary";
-import { sampleReport } from "./sampleReport";
 import type { ReportEntry } from "./types";
-import AgentPanel from "./AgentPanel";
+
+const loaded = loadReport();
 
 function App() {
-  const report = sampleReport;
   const [outcome, setOutcome] = useState<OutcomeFilter>("all");
   const [search, setSearch] = useState("");
 
+  if (!loaded.ok) {
+    return (
+      <main>
+        <h1>SideBySide report</h1>
+        <p>{loaded.message}</p>
+      </main>
+    );
+  }
+
+  const report = loaded.report;
   const visibleEntries = filterEntries(report.entries, outcome, search);
 
   return (
     <main>
       <h1>SideBySide report</h1>
+      <p className="report-date">Created {new Date(report.created_at).toLocaleString()}</p>
       <Summary totals={report.totals} />
       {report.agent && <AgentPanel agent={report.agent} />}
       <FilterBar
