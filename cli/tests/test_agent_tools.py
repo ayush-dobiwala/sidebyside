@@ -54,7 +54,7 @@ def test_list_tried_requests() -> None:
     toolbox = make_toolbox()
     assert toolbox.run_tool("list_tried_requests", {}).text == "No requests sent yet."
     toolbox.run_tool("send_request", VALID_REQUEST)
-    assert toolbox.run_tool("list_tried_requests", {}).text == "1. exactly 100 (POST /checkout): changed"
+    assert toolbox.run_tool("list_tried_requests", {}).text == '1. exactly 100 (POST /checkout, body {"itemPrices": [100]}): changed'
 
 
 def test_finish_stores_the_report() -> None:
@@ -66,3 +66,12 @@ def test_finish_stores_the_report() -> None:
 
 def test_unknown_tool_is_an_error() -> None:
     assert make_toolbox().run_tool("run_shell", {"command": "rm -rf /"}).is_error
+
+
+def test_saved_requests_are_listed_with_their_body_and_do_not_use_the_budget() -> None:
+    budget = AgentBudget(AgentLimits())
+    saved = fake_run_request(TestRequest(name="saved 50", method="POST", path="/checkout", body={"itemPrices": [50]}))
+    toolbox = AgentToolbox(diff_text="", run_request=fake_run_request, budget=budget, saved_results=[saved])
+    text = toolbox.run_tool("list_tried_requests", {}).text
+    assert 'saved 50 (POST /checkout, body {"itemPrices": [50]})' in text
+    assert budget.requests_sent == 0

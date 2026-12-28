@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 from typing import Any
 
@@ -10,6 +11,7 @@ from sidebyside.secret_filter import hide_secrets
 
 MAX_DIFF_LENGTH = 20_000
 MAX_ANSWER_LENGTH = 2_000
+MAX_BODY_LENGTH = 500
 
 NO_INPUT = {"type": "object", "properties": {}, "additionalProperties": False}
 
@@ -81,11 +83,12 @@ class AgentToolbox:
         diff_text: str,
         run_request: Callable[[TestRequest], RequestResult],
         budget: AgentBudget,
+        saved_results: list[RequestResult] | None = None,
     ) -> None:
         self.diff_text = diff_text
         self.run_request = run_request
         self.budget = budget
-        self.results: list[RequestResult] = []
+        self.results: list[RequestResult] = list(saved_results or [])
         self.finish_report: FinishReport | None = None
 
     def run_tool(self, name: str, tool_input: dict[str, Any]) -> ToolOutcome:
@@ -125,7 +128,7 @@ class AgentToolbox:
         if not self.results:
             return "No requests sent yet."
         lines = [
-            f"{number}. {result.request.name} ({result.request.method} {result.request.path}): {result.outcome}"
+            f"{number}. {result.request.name} ({result.request.method} {result.request.path}, body {describe_body(result.request.body)}): {result.outcome}"
             for number, result in enumerate(self.results, start=1)
         ]
         return hide_secrets("\n".join(lines))
@@ -139,6 +142,13 @@ def describe_result(result: RequestResult) -> str:
     ]
     lines += [f"Difference: {format_difference(difference)}" for difference in result.differences]
     return hide_secrets("\n".join(lines))
+
+
+def describe_body(body: object) -> str:
+    return shorten(json.dumps(body, default=str), MAX_BODY_LENGTH)
+
+def describe_body(body: object) -> str:
+    return shorten(json.dumps(body, default=str), MAX_BODY_LENGTH)
 
 
 def describe_answer(answer: CapturedResponse) -> str:

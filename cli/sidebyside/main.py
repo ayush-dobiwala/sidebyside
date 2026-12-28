@@ -46,11 +46,7 @@ def compare(
     check_local_url(new_url)
     ignored = frozenset(ignore or [])
 
-    try:
-        requests = load_requests(requests_file)
-    except RequestFileError as error:
-        typer.secho(str(error), fg="red", err=True)
-        raise typer.Exit(code=2)
+    requests = load_requests_or_exit(requests_file)
 
     with (
         httpx.Client(base_url=old_url, timeout=timeout) as old_client,
@@ -66,6 +62,9 @@ def compare(
 @app.command()
 def agent(
     diff_file: Annotated[Path, typer.Option("--diff", help="File with the code change, for example from git diff.")],
+    requests_file: Annotated[
+        Path | None, typer.Option("--requests", help="JSON file with saved requests to run first. The AI sees them as examples.")
+    ] = None,
     old_url: Annotated[str, typer.Option(help="Where the old version is running.")] = "http://localhost:8081",
     new_url: Annotated[str, typer.Option(help="Where the new version is running.")] = "http://localhost:8082",
     timeout: Annotated[float, typer.Option(help="Seconds to wait for each answer.")] = 10.0,
@@ -86,6 +85,8 @@ def agent(
         typer.secho(f"Could not read {diff_file}: {error.strerror}", fg="red", err=True)
         raise typer.Exit(code=2)
 
+    saved_requests = load_requests_or_exit(requests_file) if requests_file is not None else []
+
     if not os.environ.get("ANTHROPIC_API_KEY"):
         typer.secho("ANTHROPIC_API_KEY is not set. Export your own key first.", fg="red", err=True)
         raise typer.Exit(code=2)
@@ -103,10 +104,12 @@ def agent(
         httpx.Client(base_url=old_url, timeout=timeout) as old_client,
         httpx.Client(base_url=new_url, timeout=timeout) as new_client,
     ):
+        saved_results = [compare_one(request, old_client, new_client, ignored) for request in saved_requests]
         toolbox = AgentToolbox(
             diff_text=diff_text,
             run_request=lambda request: compare_one(request, old_client, new_client, ignored),
             budget=budget,
+            saved_results=saved_results,
         )
         try:
             outcome = run_agent(ClaudeClient(model), toolbox, budget)
@@ -127,6 +130,14 @@ def print_agent_summary(outcome: AgentOutcome) -> None:
     if outcome.finish_report is not None:
         typer.echo(f"AI's summary: {outcome.finish_report.summary}")
         typer.secho(f"AI's guess at the cause: {outcome.finish_report.likely_cause}", fg="cyan")
+
+def load_requests_or_exit(path: Path) -> list[TestRequest]:
+    try:
+        return load_requests(path)
+    except RequestFileError as error:
+        typer.secho(str(error), fg="red", err=True)
+        raise typer.Exit(code=2)
+
 
 def compare_one(
     request: TestRequest, old_client: httpx.Client, new_client: httpx.Client, ignore: frozenset[str]
