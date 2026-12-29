@@ -24,3 +24,6 @@ sidebyside = "sidebyside.main:app"
 
 [tool.setuptools]
 packages = ["sidebyside"]
+
+[tool.setuptools.package-data]
+sidebyside = ["report_template.html"]
