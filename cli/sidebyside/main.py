@@ -1,9 +1,3 @@
-from pathlib import Path
-from typing import Annotated
-
-import httpx
-import typer
-
 import os
 from pathlib import Path
 from typing import Annotated
@@ -16,10 +10,10 @@ from sidebyside.agent_limits import AgentBudget, AgentLimits
 from sidebyside.agent_tools import AgentToolbox
 from sidebyside.ai_client import DEFAULT_MODEL, AIError, ClaudeClient
 from sidebyside.comparator import compare_responses
-
-from sidebyside.comparator import compare_responses
 from sidebyside.console_report import print_report
+from sidebyside.json_report import build_report
 from sidebyside.models import RequestResult, TestRequest
+from sidebyside.report_writer import ReportTemplateError, write_report
 from sidebyside.request_loader import RequestFileError, load_requests
 from sidebyside.request_sender import send_request
 
@@ -39,13 +33,14 @@ def compare(
     old_url: Annotated[str, typer.Option(help="Where the old version is running.")] = "http://localhost:8081",
     new_url: Annotated[str, typer.Option(help="Where the new version is running.")] = "http://localhost:8082",
     timeout: Annotated[float, typer.Option(help="Seconds to wait for each answer.")] = 10.0,
-    ignore: Annotated[list[str] | None, typer.Option(help="A field name to ignore, at any depth. Repeat it for more.")] = None,
+        ignore: Annotated[list[str] | None, typer.Option(help="A field name to ignore, at any depth. Repeat it for more.")] = None,
+    report: Annotated[Path | None, typer.Option("--report", help="Also write an HTML report to this file.")] = None,
 ) -> None:
     """Send every request to both versions and print what changed."""
     check_local_url(old_url)
     check_local_url(new_url)
     ignored = frozenset(ignore or [])
-
+    
     requests = load_requests_or_exit(requests_file)
 
     with (
@@ -55,6 +50,8 @@ def compare(
         results = [compare_one(request, old_client, new_client, ignored) for request in requests]
     
     print_report(results)
+    if report is not None:
+        save_report_or_exit(report, results)
 
     if any(result.outcome != "same" for result in results):
         raise typer.Exit(code=1)
@@ -73,6 +70,7 @@ def agent(
     max_cost: Annotated[float, typer.Option(help="Most US dollars the AI may cost.")] = 0.10,
     model: Annotated[str, typer.Option(help="Which Claude model to use.")] = DEFAULT_MODEL,
     yes: Annotated[bool, typer.Option("--yes", help="Do not ask before sending the code change to the AI.")] = False,
+    report: Annotated[Path | None, typer.Option("--report", help="Also write an HTML report to this file.")] = None,
 ) -> None:
     """Let the AI read a code change and test both versions with its own requests."""
     check_local_url(old_url)
@@ -119,6 +117,8 @@ def agent(
 
     print_report(outcome.results)
     print_agent_summary(outcome)
+    if report is not None:
+        save_report_or_exit(report, outcome.results, outcome)
 
     if any(result.outcome != "same" for result in outcome.results):
         raise typer.Exit(code=1)
@@ -138,6 +138,13 @@ def load_requests_or_exit(path: Path) -> list[TestRequest]:
         typer.secho(str(error), fg="red", err=True)
         raise typer.Exit(code=2)
 
+def save_report_or_exit(path: Path, results: list[RequestResult], agent_outcome: AgentOutcome | None = None) -> None:
+    try:
+        write_report(build_report(results, agent_outcome), path)
+    except (OSError, ReportTemplateError) as error:
+        typer.secho(f"Could not write the report to {path}: {error}", fg="red", err=True)
+        raise typer.Exit(code=2)
+    typer.echo(f"Report written to {path}")
 
 def compare_one(
     request: TestRequest, old_client: httpx.Client, new_client: httpx.Client, ignore: frozenset[str]
