@@ -1,5 +1,5 @@
-from sidebyside.agent_limits import AgentBudget, AgentLimits
-from sidebyside.agent_tools import AgentToolbox
+from sidebyside.agent.limits import AgentBudget, AgentLimits
+from sidebyside.agent.tools import AgentToolbox
 from sidebyside.models import CapturedResponse, Difference, RequestResult, TestRequest
 
 

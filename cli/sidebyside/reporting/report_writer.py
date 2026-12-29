@@ -1,7 +1,7 @@
 from importlib.resources import files
 from pathlib import Path
 
-from sidebyside.json_report import Report, report_to_json
+from sidebyside.reporting.json_report import Report, report_to_json
 
 TEMPLATE_NAME = "report_template.html"
 PLACEHOLDER = "__SIDEBYSIDE_REPORT_DATA__"
@@ -15,7 +15,7 @@ class ReportTemplateError(Exception):
 
 
 def load_template() -> str:
-    return files("sidebyside").joinpath(TEMPLATE_NAME).read_text(encoding="utf-8")
+    return files("sidebyside.reporting").joinpath(TEMPLATE_NAME).read_text(encoding="utf-8")
 
 
 def make_safe_for_script(json_text: str) -> str:

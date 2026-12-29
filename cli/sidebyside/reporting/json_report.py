@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel
 
-from sidebyside.agent import AgentOutcome
+from sidebyside.agent.loop import AgentOutcome
 from sidebyside.models import CapturedResponse, Difference, Outcome, RequestResult, TestRequest
 from sidebyside.secret_filter import hide_secrets
 

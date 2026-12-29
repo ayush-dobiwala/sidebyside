@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from sidebyside.config import SettingsError, load_settings
+from sidebyside.project.config import SettingsError, load_settings
 
 DEMO_SHOP_SETTINGS = """\
 build: ./mvnw package -DskipTests

@@ -4,8 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from sidebyside.agent_limits import AgentBudget
-from sidebyside.console_report import format_difference
+from sidebyside.agent.limits import AgentBudget
+from sidebyside.reporting.console_report import format_difference
 from sidebyside.models import CapturedResponse, RequestResult, TestRequest
 from sidebyside.secret_filter import hide_secrets
 
