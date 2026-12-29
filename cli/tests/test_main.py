@@ -7,6 +7,9 @@ from sidebyside.main import app
 
 runner = CliRunner()
 
+NOBODY_OLD = "http://localhost:1"
+NOBODY_NEW = "http://localhost:2"
+
 
 @pytest.fixture
 def diff_file(tmp_path: Path) -> Path:
@@ -39,3 +42,30 @@ def test_agent_stops_on_a_broken_requests_file(diff_file: Path, tmp_path: Path) 
     broken.write_text("{not json")
     result = runner.invoke(app, ["agent", "--diff", str(diff_file), "--requests", str(broken)])
     assert result.exit_code == 2
+
+@pytest.fixture
+def requests_file(tmp_path: Path) -> Path:
+    path = tmp_path / "requests.json"
+    path.write_text('[{"name": "exactly 100", "method": "POST", "path": "/checkout", "body": {"itemPrices": [100]}}]')
+    return path
+
+
+def test_compare_writes_an_html_report(requests_file: Path, tmp_path: Path) -> None:
+    report = tmp_path / "report.html"
+    result = runner.invoke(
+        app,
+        ["compare", "--requests", str(requests_file), "--old-url", NOBODY_OLD, "--new-url", NOBODY_NEW, "--report", str(report)],
+    )
+    assert result.exit_code == 1
+    assert "Report written to" in result.output
+    assert '"crashed": 1' in report.read_text(encoding="utf-8")
+
+
+def test_compare_fails_when_the_report_cannot_be_written(requests_file: Path, tmp_path: Path) -> None:
+    report = tmp_path / "missing-folder" / "report.html"
+    result = runner.invoke(
+        app,
+        ["compare", "--requests", str(requests_file), "--old-url", NOBODY_OLD, "--new-url", NOBODY_NEW, "--report", str(report)],
+    )
+    assert result.exit_code == 2
+    assert "Could not write the report" in result.output
