@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from sidebyside.config import CONFIG_FILE_NAME
+from sidebyside.project.config import CONFIG_FILE_NAME
 
 STARTER_SETTINGS = """\
 # SideBySide settings. Change these to match your app.

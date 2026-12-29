@@ -1,7 +1,7 @@
-from sidebyside.agent import run_agent
-from sidebyside.agent_limits import AgentBudget, AgentLimits
-from sidebyside.agent_tools import AgentToolbox, ToolSpec
-from sidebyside.ai_client import AIReply, ToolCall, ToolResult
+from sidebyside.agent.loop import run_agent
+from sidebyside.agent.limits import AgentBudget, AgentLimits
+from sidebyside.agent.tools import AgentToolbox, ToolSpec
+from sidebyside.agent.ai_client import AIReply, ToolCall, ToolResult
 from sidebyside.models import CapturedResponse, Difference, RequestResult, TestRequest
 
 

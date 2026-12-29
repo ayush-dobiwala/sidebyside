@@ -18,7 +18,7 @@ I don't `JSON.parse` the bodies in the browser to pretty-print them, because Jav
 Every `<`, `>` and `&` in the JSON becomes `\u003c` and so on. Otherwise an app answer containing `</script>` could close the data tag and run code in the page.
 
 ## The built report page is committed inside the Python package
-`cli/sidebyside/report_template.html` ships with the package, so users don't need Node. The cost is that I must run `npm run export-template` after every change to the React page.
+`cli/sidebyside/reporting/report_template.html` ships with the package, so users don't need Node. The cost is that I must run `npm run export-template` after every change to the React page.
 
 ## Settings use yaml.safe_load, not yaml.load
 The settings file is read from the project being tested. Plain `yaml.load` can build Python objects from it, which could run code. `safe_load` only builds plain data.

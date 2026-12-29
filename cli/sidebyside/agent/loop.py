@@ -1,8 +1,8 @@
 from pydantic import BaseModel
 
-from sidebyside.agent_limits import AgentBudget
-from sidebyside.agent_tools import TOOL_SPECS, AgentToolbox, FinishReport
-from sidebyside.ai_client import AIClient, ToolResult
+from sidebyside.agent.limits import AgentBudget
+from sidebyside.agent.tools import TOOL_SPECS, AgentToolbox, FinishReport
+from sidebyside.agent.ai_client import AIClient, ToolResult
 from sidebyside.models import RequestResult
 
 SYSTEM_PROMPT = """You help a developer find out how a code change affects the behaviour of a web app.

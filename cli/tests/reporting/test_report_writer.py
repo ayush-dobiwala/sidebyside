@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from sidebyside.json_report import build_report
+from sidebyside.reporting.json_report import build_report
 from sidebyside.models import CapturedResponse, Difference, RequestResult, TestRequest
-from sidebyside.report_writer import (
+from sidebyside.reporting.report_writer import (
     EMPTY_SLOT,
     SLOT_END,
     SLOT_START,

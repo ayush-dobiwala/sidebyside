@@ -1,8 +1,8 @@
 import anthropic
 import pytest
 
-from sidebyside.agent_tools import TOOL_SPECS
-from sidebyside.ai_client import ToolResult, estimate_cost, to_claude_tool, to_claude_tool_result, to_reply
+from sidebyside.agent.tools import TOOL_SPECS
+from sidebyside.agent.ai_client import ToolResult, estimate_cost, to_claude_tool, to_claude_tool_result, to_reply
 
 
 def claude_message(content: list[dict], stop_reason: str = "tool_use") -> anthropic.types.Message:

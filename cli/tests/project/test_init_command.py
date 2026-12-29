@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from sidebyside.config import load_settings
-from sidebyside.init_command import STARTER_SETTINGS, InitError, write_starter_settings
+from sidebyside.project.config import load_settings
+from sidebyside.project.init_command import STARTER_SETTINGS, InitError, write_starter_settings
 from sidebyside.main import app
 
 runner = CliRunner()

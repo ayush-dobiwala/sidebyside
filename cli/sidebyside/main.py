@@ -5,18 +5,18 @@ from typing import Annotated
 import httpx
 import typer
 
-from sidebyside.agent import AgentOutcome, run_agent
-from sidebyside.agent_limits import AgentBudget, AgentLimits
-from sidebyside.agent_tools import AgentToolbox
-from sidebyside.ai_client import DEFAULT_MODEL, AIError, ClaudeClient
-from sidebyside.comparator import compare_responses
-from sidebyside.console_report import print_report
-from sidebyside.init_command import InitError, write_starter_settings
-from sidebyside.json_report import build_report
+from sidebyside.agent.loop import AgentOutcome, run_agent
+from sidebyside.agent.limits import AgentBudget, AgentLimits
+from sidebyside.agent.tools import AgentToolbox
+from sidebyside.agent.ai_client import DEFAULT_MODEL, AIError, ClaudeClient
+from sidebyside.comparison.comparator import compare_responses
+from sidebyside.reporting.console_report import print_report
+from sidebyside.project.init_command import InitError, write_starter_settings
+from sidebyside.reporting.json_report import build_report
 from sidebyside.models import RequestResult, TestRequest
-from sidebyside.report_writer import ReportTemplateError, write_report
-from sidebyside.request_loader import RequestFileError, load_requests
-from sidebyside.request_sender import send_request
+from sidebyside.reporting.report_writer import ReportTemplateError, write_report
+from sidebyside.comparison.request_loader import RequestFileError, load_requests
+from sidebyside.comparison.request_sender import send_request
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 

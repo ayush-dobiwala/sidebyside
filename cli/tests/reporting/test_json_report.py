@@ -1,9 +1,9 @@
 import json
 from datetime import datetime, timezone
 
-from sidebyside.agent import AgentOutcome
-from sidebyside.agent_tools import FinishReport
-from sidebyside.json_report import build_report, report_to_json
+from sidebyside.agent.loop import AgentOutcome
+from sidebyside.agent.tools import FinishReport
+from sidebyside.reporting.json_report import build_report, report_to_json
 from sidebyside.models import CapturedResponse, Difference, RequestResult, TestRequest
 
 NOW = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)

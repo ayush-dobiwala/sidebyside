@@ -1,4 +1,4 @@
-from sidebyside.console_report import format_difference
+from sidebyside.reporting.console_report import format_difference
 from sidebyside.models import Difference
 
 

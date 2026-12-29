@@ -1,4 +1,4 @@
-from sidebyside.comparator import compare_responses
+from sidebyside.comparison.comparator import compare_responses
 from sidebyside.models import CapturedResponse, Difference
 
 

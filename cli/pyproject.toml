@@ -23,8 +23,8 @@ dev = [
 [project.scripts]
 sidebyside = "sidebyside.main:app"
 
-[tool.setuptools]
-packages = ["sidebyside"]
+[tool.setuptools.packages.find]
+include = ["sidebyside*"]
 
 [tool.setuptools.package-data]
-sidebyside = ["report_template.html"]
+"sidebyside.reporting" = ["report_template.html"]

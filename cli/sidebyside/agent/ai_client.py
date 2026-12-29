@@ -3,7 +3,7 @@ from typing import Any, Protocol
 import anthropic
 from pydantic import BaseModel
 
-from sidebyside.agent_tools import ToolSpec
+from sidebyside.agent.tools import ToolSpec
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 MAX_OUTPUT_TOKENS = 16_000

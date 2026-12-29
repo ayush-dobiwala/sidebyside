@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "export-template": "npm run build && cp dist/index.html ../cli/sidebyside/report_template.html",
+    "export-template": "npm run build && cp dist/index.html ../cli/sidebyside/reporting/report_template.html",
     "lint": "oxlint",
     "preview": "vite preview"
   },

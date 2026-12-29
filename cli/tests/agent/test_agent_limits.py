@@ -1,4 +1,4 @@
-from sidebyside.agent_limits import AgentBudget, AgentLimits
+from sidebyside.agent.limits import AgentBudget, AgentLimits
 
 
 class FakeClock:

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from sidebyside.git_versions import GitError, checked_out, find_repo_root, same_place_in
+from sidebyside.project.git_versions import GitError, checked_out, find_repo_root, same_place_in
 
 
 def git(folder: Path, *args: str) -> str:
