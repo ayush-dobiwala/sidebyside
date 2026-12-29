@@ -11,6 +11,7 @@ from sidebyside.agent_tools import AgentToolbox
 from sidebyside.ai_client import DEFAULT_MODEL, AIError, ClaudeClient
 from sidebyside.comparator import compare_responses
 from sidebyside.console_report import print_report
+from sidebyside.init_command import InitError, write_starter_settings
 from sidebyside.json_report import build_report
 from sidebyside.models import RequestResult, TestRequest
 from sidebyside.report_writer import ReportTemplateError, write_report
@@ -26,6 +27,18 @@ app = typer.Typer()
 def sidebyside() -> None:
     """Compare how two versions of a web app answer the same requests."""
 
+@app.command()
+def init(
+    force: Annotated[bool, typer.Option("--force", help="Replace an existing sidebyside.yml.")] = False,
+) -> None:
+    """Create a starter sidebyside.yml in this folder."""
+    try:
+        path = write_starter_settings(Path.cwd(), force)
+    except InitError as error:
+        typer.secho(str(error), fg="red", err=True)
+        raise typer.Exit(code=2)
+    typer.echo(f"Created {path}")
+    typer.echo("Now change 'build', 'start' and 'portVariable' to match your app.")
 
 @app.command()
 def compare(
